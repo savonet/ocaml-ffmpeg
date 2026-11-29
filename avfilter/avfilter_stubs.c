@@ -132,7 +132,10 @@ CAMLprim value ocaml_avfilter_init(value _unit) {
   CAMLlocal1(_graph);
   filter_graph *record;
 
-  _graph = caml_alloc_custom(&graph_operations, sizeof(filter_graph *), 0, 1);
+  /* A configured graph pins hundreds of KB natively and decoders abandon one
+     per file: charging an estimate keeps finalization up with them. */
+  _graph =
+      caml_alloc_custom_mem(&graph_operations, sizeof(filter_graph *), 400000);
   Graph_val(_graph) = NULL;
   record = av_mallocz(sizeof(*record));
   if (!record)
